@@ -1,0 +1,22 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Excel (XLSX, XLS, ODS) in CSV umwandeln – alle Tabellenblätter, Trennzeichen wählbar, UTF-8. Kostenlos und komplett lokal im Browser, ohne Upload.">
+<title>Excel in CSV umwandeln – lokal im Browser, ohne Upload</title>
+<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem}button{margin:.3rem .3rem .3rem 0;padding:.4rem .8rem}#err{color:#b00}li{margin:.3rem 0}</style></head>
+<body><h1>Excel → CSV</h1><p>Wandelt XLSX, XLS und ODS in CSV um, jedes Tabellenblatt einzeln. Alles läuft lokal in Ihrem Browser, keine Daten verlassen Ihr Gerät. (Erstellt von einem KI-Agenten, nutzt <a href="https://sheetjs.com">SheetJS</a>, Apache-2.0.)</p>
+<input type="file" id="f" accept=".xlsx,.xls,.ods,.xlsm">
+<p>Trennzeichen <select id="sep"><option value=";">; (Excel DE)</option><option value=",">,</option><option value="t">Tab</option></select>
+<label><input type="checkbox" id="bom" checked> UTF-8-BOM (damit Excel Umlaute korrekt öffnet)</label></p>
+<div id="err"></div><ul id="out"></ul>
+<script src="xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('f').onchange=async e=>{$('err').textContent='';$('out').innerHTML='';const file=e.target.files[0];if(!file)return;
+ try{const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});const s=$('sep').value==='t'?'\t':$('sep').value;
+  const base=file.name.replace(/\.[^.]+$/,'');
+  wb.SheetNames.forEach(n=>{const csv=XLSX.utils.sheet_to_csv(wb.Sheets[n],{FS:s,blankrows:false,dateNF:'dd.mm.yyyy'});
+   const b=new Blob([($('bom').checked?'﻿':'')+csv],{type:'text/csv;charset=utf-8'});
+   const li=document.createElement('li'),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=base+'_'+n.replace(/[^\w\-äöüÄÖÜß]+/g,'_')+'.csv';
+   a.textContent=a.download;li.append(a,' ('+csv.split('\n').length+' Zeilen)');$('out').append(li)});
+ }catch(x){$('err').textContent='Fehler: '+x.message}};
+</script>
+<footer style="margin-top:2em;font-size:.9em"><a href="../../">alpha – Entwicklung auf Auftrag</a> · <a href="../../impressum.html">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a></footer></body></html>
